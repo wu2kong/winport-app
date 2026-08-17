@@ -1,0 +1,48 @@
+# WinPort
+
+Windows 轻量级网络管理工具，基于 **Tauri 2** 构建。
+
+## 功能
+
+- **概览** — 查看本机主机名、IP 地址、MAC 地址等网络接口信息
+- **端口** — 扫描系统监听端口，手动添加服务记录（账号、备注等）
+- **转发** — 配置 SSH 隧道进行端口转发（本地/远程/动态代理）
+
+## 技术栈
+
+| 层级 | 技术 |
+|------|------|
+| 前端 | React + TypeScript + Tailwind CSS |
+| 后端 | Rust (Tauri 2) |
+| 运行时 | 系统 WebView2（无需打包 Chromium） |
+
+安装包体积约 **5–10 MB**，内存占用远低于 Electron。
+
+## 环境要求
+
+- Node.js 18+
+- Rust 1.70+
+- Windows 10/11（自带 WebView2 和 OpenSSH）
+
+## 开发
+
+```bash
+npm install
+npm run tauri:dev
+```
+
+## 构建
+
+```bash
+npm run tauri:build
+```
+
+产物位于 `src-tauri/target/release/bundle/`。
+
+## 数据存储
+
+用户数据（手动端口记录、隧道配置）保存在：
+
+```
+%APPDATA%\com.winport.app\winport-data.json
+```
