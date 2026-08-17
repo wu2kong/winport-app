@@ -13,7 +13,7 @@ export default function App() {
   return (
     <div className="flex h-screen">
       <Sidebar activeTab={activeTab} onTabChange={setActiveTab} />
-      <main className="flex-1 overflow-hidden bg-slate-50 relative">
+      <main className="flex-1 overflow-hidden relative bg-transparent">
         <div className={activeTab === 'overview' ? 'h-full' : 'hidden'}>
           <Overview visible={activeTab === 'overview'} />
         </div>

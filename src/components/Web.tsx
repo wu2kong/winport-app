@@ -206,11 +206,11 @@ export default function Web() {
   }, [addrOptions, form.listenAddr])
 
   return (
-    <div className="h-full overflow-y-auto p-6">
-      <div className="flex items-center justify-between gap-4 mb-4">
+    <div className="fluent-page">
+      <div className="fluent-page-header">
         <div className="min-w-0">
-          <h2 className="text-xl font-semibold text-slate-800">Web 站点</h2>
-          <p className="text-sm text-slate-500 mt-0.5">托管本地静态站点（HTML / CSS / JS）</p>
+          <h2 className="fluent-title">Web 站点</h2>
+          <p className="fluent-subtitle">托管本地静态站点（HTML / CSS / JS）</p>
         </div>
         <div className="flex items-center gap-2 shrink-0">
           {sites.length > 0 && (
@@ -218,7 +218,7 @@ export default function Web() {
               <button
                 onClick={startAll}
                 disabled={busy || !anyStopped}
-                className="flex items-center gap-1.5 px-3 py-2 bg-white border border-green-200 text-green-700 rounded-lg text-sm hover:bg-green-50 transition-colors disabled:opacity-40 disabled:pointer-events-none"
+                className="flex items-center gap-1.5 px-3 py-2 bg-white border border-green-200 text-green-700 rounded-fluent text-sm hover:bg-green-50 transition-colors disabled:opacity-40 disabled:pointer-events-none"
               >
                 <Play size={15} />
                 启动全部
@@ -226,7 +226,7 @@ export default function Web() {
               <button
                 onClick={stopAll}
                 disabled={busy || !anyRunning}
-                className="flex items-center gap-1.5 px-3 py-2 bg-white border border-orange-200 text-orange-600 rounded-lg text-sm hover:bg-orange-50 transition-colors disabled:opacity-40 disabled:pointer-events-none"
+                className="flex items-center gap-1.5 px-3 py-2 bg-white border border-orange-200 text-orange-600 rounded-fluent text-sm hover:bg-orange-50 transition-colors disabled:opacity-40 disabled:pointer-events-none"
               >
                 <Square size={15} />
                 停止全部
@@ -235,7 +235,7 @@ export default function Web() {
           )}
           <button
             onClick={openAdd}
-            className="flex items-center gap-2 px-4 py-2 bg-accent text-white rounded-lg text-sm hover:bg-accentHover transition-colors"
+            className="fluent-btn-primary"
           >
             <Plus size={16} />
             新建站点
@@ -247,27 +247,27 @@ export default function Web() {
         <div className="relative mb-4">
           <Search
             size={16}
-            className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none"
+            className="absolute left-3 top-1/2 -translate-y-1/2 text-fluent-textTertiary pointer-events-none"
           />
           <input
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="搜索名称、目录、端口、地址…"
-            className="w-full pl-9 pr-3 py-2 text-sm bg-white border border-slate-200 rounded-lg outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-500/15"
+            className="fluent-search"
           />
         </div>
       )}
 
       {sites.length === 0 ? (
-        <div className="bg-white rounded-xl border border-dashed border-slate-300 p-12 text-center">
-          <Globe size={36} className="mx-auto text-slate-300 mb-3" />
-          <p className="text-slate-400 mb-2">暂无静态站点</p>
-          <p className="text-slate-400 text-sm">手动添加站点目录后即可启动本地访问</p>
+        <div className="fluent-empty">
+          <Globe size={36} className="mx-auto text-fluent-textTertiary mb-3" />
+          <p className="text-fluent-textTertiary mb-2">暂无静态站点</p>
+          <p className="text-fluent-textTertiary text-sm">手动添加站点目录后即可启动本地访问</p>
         </div>
       ) : filtered.length === 0 ? (
-        <div className="bg-white rounded-xl border border-dashed border-slate-300 p-10 text-center">
-          <p className="text-slate-400 text-sm">没有匹配「{query}」的站点</p>
+        <div className="fluent-empty">
+          <p className="text-fluent-textTertiary text-sm">没有匹配「{query}」的站点</p>
         </div>
       ) : (
         <div className="space-y-2">
@@ -278,28 +278,28 @@ export default function Web() {
             return (
               <div
                 key={site.id}
-                className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden"
+                className="fluent-card overflow-hidden"
               >
                 <div className="px-4 py-3">
                   <div className="flex items-center gap-2 mb-2 min-w-0">
-                    <h3 className="font-medium text-slate-800 truncate text-sm">
+                    <h3 className="font-medium text-fluent-text truncate text-sm">
                       {site.name || `${site.listenAddr}:${site.listenPort}`}
                     </h3>
                     <StatusBadge status={site.status} />
                     {site.listDir && (
-                      <span className="text-[10px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-500 shrink-0">
+                      <span className="text-[10px] px-1.5 py-0.5 rounded bg-fluent-press text-fluent-textSecondary shrink-0">
                         目录浏览
                       </span>
                     )}
                   </div>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-[minmax(0,1.4fr)_minmax(0,0.8fr)_minmax(0,1fr)] gap-x-4 gap-y-1 text-xs text-slate-500">
+                  <div className="grid grid-cols-1 sm:grid-cols-[minmax(0,1.4fr)_minmax(0,0.8fr)_minmax(0,1fr)] gap-x-4 gap-y-1 text-xs text-fluent-textSecondary">
                     <div className="flex items-center gap-1.5 min-w-0">
-                      <span className="shrink-0 text-slate-400">目录</span>
+                      <span className="shrink-0 text-fluent-textTertiary">目录</span>
                       <CopyableText value={site.rootDir} mono className="min-w-0" />
                     </div>
                     <div className="flex items-center gap-1.5 min-w-0">
-                      <span className="shrink-0 text-slate-400">监听</span>
+                      <span className="shrink-0 text-fluent-textTertiary">监听</span>
                       <CopyableText
                         value={`${site.listenAddr}:${site.listenPort}`}
                         display={`${site.listenAddr}:${site.listenPort}`}
@@ -308,7 +308,7 @@ export default function Web() {
                       />
                     </div>
                     <div className="flex items-center gap-1.5 min-w-0">
-                      <span className="shrink-0 text-slate-400">访问</span>
+                      <span className="shrink-0 text-fluent-textTertiary">访问</span>
                       <CopyableText value={url} mono className="min-w-0" />
                     </div>
                   </div>
@@ -318,7 +318,7 @@ export default function Web() {
                   )}
                 </div>
 
-                <div className="flex flex-wrap gap-1.5 px-3 py-2 border-t border-slate-100 bg-slate-50/80">
+                <div className="flex flex-wrap gap-1.5 px-3 py-2 border-t border-fluent-stroke bg-fluent-surface/80">
                   <ActionButton
                     icon={<FolderOpen size={13} />}
                     label="打开目录"
@@ -382,13 +382,13 @@ export default function Web() {
       )}
 
       {showForm && (
-        <div className="fixed inset-0 bg-black/30 flex items-center justify-center z-50">
-          <div className="bg-white rounded-xl shadow-xl w-full max-w-lg mx-4 p-6 max-h-[90vh] overflow-y-auto">
+        <div className="fluent-modal-backdrop">
+          <div className="fluent-modal max-w-lg">
             <div className="flex items-center justify-between mb-5">
               <h3 className="text-lg font-semibold">{editing ? '编辑站点' : '新建站点'}</h3>
               <button
                 onClick={() => setShowForm(false)}
-                className="p-1 text-slate-400 hover:text-slate-600"
+                className="p-1 text-fluent-textTertiary hover:text-fluent-textSecondary"
               >
                 <X size={20} />
               </button>
@@ -416,10 +416,10 @@ export default function Web() {
                   />
                   <button
                     onClick={selectDirectory}
-                    className="px-3 border border-slate-200 rounded-lg hover:bg-slate-50"
+                    className="px-3 border border-fluent-strokeStrong rounded-fluent hover:bg-fluent-hover"
                     title="选择目录"
                   >
-                    <FolderOpen size={16} className="text-slate-400" />
+                    <FolderOpen size={16} className="text-fluent-textTertiary" />
                   </button>
                 </div>
               </Field>
@@ -462,7 +462,7 @@ export default function Web() {
                 </Field>
               </div>
 
-              <label className="flex items-start gap-3 p-3 rounded-lg border border-slate-200 bg-slate-50 cursor-pointer">
+              <label className="flex items-start gap-3 p-3 rounded-fluent border border-fluent-strokeStrong bg-fluent-surface cursor-pointer">
                 <input
                   type="checkbox"
                   checked={form.listDir !== false}
@@ -470,8 +470,8 @@ export default function Web() {
                   className="mt-0.5"
                 />
                 <span>
-                  <span className="block text-sm font-medium text-slate-700">启用目录浏览</span>
-                  <span className="block text-xs text-slate-500 mt-0.5">
+                  <span className="block text-sm font-medium text-fluent-text">启用目录浏览</span>
+                  <span className="block text-xs text-fluent-textSecondary mt-0.5">
                     无 index.html 时列出目录中的文件，用作静态文件服务器
                   </span>
                 </span>
@@ -481,13 +481,13 @@ export default function Web() {
             <div className="flex justify-end gap-2 mt-6">
               <button
                 onClick={() => setShowForm(false)}
-                className="px-4 py-2 text-sm text-slate-600 hover:bg-slate-100 rounded-lg"
+                className="fluent-btn-ghost"
               >
                 取消
               </button>
               <button
                 onClick={handleSave}
-                className="flex items-center gap-2 px-4 py-2 bg-accent text-white text-sm rounded-lg hover:bg-accentHover"
+                className="fluent-btn-primary"
               >
                 <Check size={16} />
                 保存
@@ -498,22 +498,22 @@ export default function Web() {
       )}
 
       {deleting && (
-        <div className="fixed inset-0 bg-black/30 flex items-center justify-center z-50">
-          <div className="bg-white rounded-xl shadow-xl w-full max-w-sm mx-4 p-6">
-            <h3 className="text-lg font-semibold text-slate-800 mb-2">确认删除</h3>
-            <p className="text-sm text-slate-500 mb-6">
+        <div className="fluent-modal-backdrop">
+          <div className="fluent-modal max-w-sm">
+            <h3 className="text-lg font-semibold text-fluent-text mb-2">确认删除</h3>
+            <p className="text-sm text-fluent-textSecondary mb-6">
               确定删除站点「{deleting.name || `${deleting.listenAddr}:${deleting.listenPort}`}」吗？此操作不可恢复。
             </p>
             <div className="flex justify-end gap-2">
               <button
                 onClick={() => setDeleting(null)}
-                className="px-4 py-2 text-sm text-slate-600 hover:bg-slate-100 rounded-lg"
+                className="fluent-btn-ghost"
               >
                 取消
               </button>
               <button
                 onClick={confirmDelete}
-                className="px-4 py-2 text-sm bg-red-500 text-white rounded-lg hover:bg-red-600"
+                className="fluent-btn-danger"
               >
                 删除
               </button>
@@ -522,20 +522,6 @@ export default function Web() {
         </div>
       )}
 
-      <style>{`
-        .input {
-          width: 100%;
-          padding: 0.5rem 0.75rem;
-          border: 1px solid #e2e8f0;
-          border-radius: 0.5rem;
-          font-size: 0.875rem;
-          outline: none;
-        }
-        .input:focus {
-          border-color: #3b82f6;
-          box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.15);
-        }
-      `}</style>
     </div>
   )
 }
@@ -559,7 +545,7 @@ function ActionButton({
   tone?: 'default' | 'success' | 'warn' | 'danger'
 }) {
   const tones: Record<string, string> = {
-    default: 'text-slate-600 hover:bg-white hover:text-slate-800 border-slate-200',
+    default: 'text-fluent-textSecondary hover:bg-white hover:text-fluent-text border-fluent-strokeStrong',
     success: 'text-green-700 hover:bg-green-50 border-green-200',
     warn: 'text-orange-600 hover:bg-orange-50 border-orange-200',
     danger: 'text-red-600 hover:bg-red-50 border-red-200',
@@ -579,9 +565,9 @@ function ActionButton({
 
 function StatusBadge({ status }: { status: string }) {
   const styles: Record<string, string> = {
-    running: 'bg-green-50 text-green-600',
-    stopped: 'bg-slate-100 text-slate-500',
-    error: 'bg-red-50 text-red-500',
+    running: 'fluent-badge-ok',
+    stopped: 'fluent-badge-muted',
+    error: 'fluent-badge-danger',
   }
   const labels: Record<string, string> = {
     running: '运行中',
@@ -590,7 +576,7 @@ function StatusBadge({ status }: { status: string }) {
   }
   return (
     <span
-      className={`text-[10px] px-1.5 py-0.5 rounded-full font-medium shrink-0 ${styles[status] || styles.stopped}`}
+      className={`text-[10px] shrink-0 ${styles[status] || styles.stopped}`}
     >
       {labels[status] || status}
     </span>
@@ -600,7 +586,7 @@ function StatusBadge({ status }: { status: string }) {
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div className="mb-3">
-      <label className="block text-xs font-medium text-slate-500 mb-1">{label}</label>
+      <label className="block text-xs font-medium text-fluent-textSecondary mb-1">{label}</label>
       {children}
     </div>
   )

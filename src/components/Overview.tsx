@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { RefreshCw, Monitor, Wifi, Globe, Cloud } from 'lucide-react'
+import { RefreshCw, Monitor, Wifi, Globe, Cloud, ChevronRight } from 'lucide-react'
 import {
   getCachedHostInfo,
   isHostInfoStale,
@@ -97,21 +97,19 @@ export default function Overview({ visible }: { visible: boolean }) {
     })
 
   return (
-    <div className="h-full overflow-y-auto p-6">
-      <div className="flex items-center justify-between mb-6">
+    <div className="fluent-page">
+      <div className="fluent-page-header">
         <div>
-          <h2 className="text-xl font-semibold text-slate-800">网络概览</h2>
-          <p className="text-sm text-slate-500 mt-1">
+          <h2 className="fluent-title">概览</h2>
+          <p className="fluent-subtitle">
             本机网络接口与地址信息
-            {refreshing && (
-              <span className="ml-2 text-blue-500">· 更新中...</span>
-            )}
+            {refreshing && <span className="ml-2 text-fluent-accent">· 更新中…</span>}
           </p>
         </div>
         <button
           onClick={() => refresh({ force: true, background: !!info })}
           disabled={loading || refreshing}
-          className="flex items-center gap-2 px-4 py-2 bg-white border border-slate-200 rounded-lg text-sm text-slate-600 hover:bg-slate-50 transition-colors disabled:opacity-50"
+          className="fluent-btn-secondary"
         >
           <RefreshCw size={16} className={refreshing ? 'animate-spin' : ''} />
           刷新
@@ -119,118 +117,146 @@ export default function Overview({ visible }: { visible: boolean }) {
       </div>
 
       {info && (
-        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4 mb-6">
-          <SummaryCard icon={<Monitor size={20} />} label="主机名" value={info.hostname} copyable />
-          <SummaryCard
-            icon={<Globe size={20} />}
-            label="内网 IPv4"
-            value={primaryIp || vpnIp || '未检测到'}
-            copyable={!!(primaryIp || vpnIp)}
-          />
-          <SummaryCard
-            icon={<Cloud size={20} />}
-            label="外网 IPv4"
-            value={
-              publicIpLoading && !publicIp?.ipv4
-                ? '查询中...'
-                : publicIp?.ipv4 || '未检测到'
-            }
-            copyable={!!publicIp?.ipv4}
-          />
-          <SummaryCard
-            icon={<Wifi size={20} />}
-            label="网络接口"
-            value={`${info.interfaces.length} 个`}
-          />
-        </div>
-      )}
+        <div className="fluent-card mb-5 overflow-hidden">
+          <div className="px-5 py-4 border-b border-fluent-stroke flex items-center gap-4">
+            <div className="fluent-icon-tile bg-[#e8f3ff] text-fluent-accent">
+              <Monitor size={20} />
+            </div>
+            <div className="min-w-0 flex-1">
+              <p className="text-xs text-fluent-textSecondary">设备</p>
+              <div className="flex items-center gap-1.5 min-w-0">
+                <h3 className="text-lg font-semibold text-fluent-text truncate">{info.hostname}</h3>
+                <CopyButton value={info.hostname} size={15} />
+              </div>
+            </div>
+            <span className="fluent-badge-muted shrink-0">{info.interfaces.length} 个接口</span>
+          </div>
 
-      {vpnIp && primaryIp && vpnIp !== primaryIp && (
-        <div className="mb-6 bg-white rounded-xl border border-indigo-100 p-4 shadow-sm">
-          <CopyableField label="VPN / Tailscale (100.x)" value={vpnIp} mono />
-        </div>
-      )}
-
-      {publicIp?.ipv6 && (
-        <div className="mb-6 bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
-          <CopyableField label="外网 IPv6" value={publicIp.ipv6} mono />
+          <div className="divide-y divide-fluent-stroke">
+            <SummaryRow
+              icon={<Wifi size={18} />}
+              tint="bg-[#e8f8ef] text-[#0f7b0f]"
+              label="内网 IPv4"
+              value={primaryIp || vpnIp || '未检测到'}
+              copyable={!!(primaryIp || vpnIp)}
+            />
+            <SummaryRow
+              icon={<Cloud size={18} />}
+              tint="bg-[#e8f3ff] text-fluent-accent"
+              label="外网 IPv4"
+              value={
+                publicIpLoading && !publicIp?.ipv4
+                  ? '查询中…'
+                  : publicIp?.ipv4 || '未检测到'
+              }
+              copyable={!!publicIp?.ipv4}
+            />
+            {publicIp?.ipv6 && (
+              <SummaryRow
+                icon={<Globe size={18} />}
+                tint="bg-[#f3e8ff] text-[#6b2d9b]"
+                label="外网 IPv6"
+                value={publicIp.ipv6}
+                copyable
+                mono
+              />
+            )}
+            {vpnIp && primaryIp && vpnIp !== primaryIp && (
+              <SummaryRow
+                icon={<Globe size={18} />}
+                tint="bg-[#fff4e5] text-[#9d5d00]"
+                label="VPN / Tailscale"
+                value={vpnIp}
+                copyable
+                mono
+              />
+            )}
+          </div>
         </div>
       )}
 
       {loading && !info ? (
-        <div className="text-center py-20 text-slate-400">加载中...</div>
+        <div className="text-center py-20 text-fluent-textTertiary text-sm">加载中…</div>
       ) : (
-        <div className={`space-y-4 transition-opacity ${refreshing ? 'opacity-80' : ''}`}>
-          {info?.interfaces.map((iface) => (
-            <div
-              key={iface.name}
-              className="bg-white rounded-xl border border-slate-200 p-5 shadow-sm"
-            >
-              <div className="flex items-center justify-between mb-4">
-                <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-lg bg-blue-50 flex items-center justify-center">
-                    <Wifi size={18} className="text-blue-500" />
+        <section className={`transition-opacity ${refreshing ? 'opacity-80' : ''}`}>
+          <h3 className="fluent-section-title">网络适配器</h3>
+          <div className="space-y-3">
+            {info?.interfaces.map((iface) => (
+              <div key={iface.name} className="fluent-card overflow-hidden">
+                <div className="flex items-center gap-3 px-4 py-3 border-b border-fluent-stroke">
+                  <div className="fluent-icon-tile bg-[#e8f3ff] text-fluent-accent">
+                    <Wifi size={18} />
                   </div>
-                  <div>
-                    <h3 className="font-medium text-slate-800">{iface.name}</h3>
-                    <p className="text-xs text-slate-400">{iface.type}</p>
+                  <div className="flex-1 min-w-0">
+                    <h3 className="font-medium text-fluent-text truncate">{iface.name}</h3>
+                    <p className="text-xs text-fluent-textTertiary">{iface.type}</p>
+                  </div>
+                  <StatusPill status={iface.status} />
+                  <ChevronRight size={16} className="text-fluent-textTertiary shrink-0" />
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-0 divide-y sm:divide-y-0 sm:divide-x divide-fluent-stroke">
+                  <div className="px-4 py-3">
+                    <CopyableField label="MAC 地址" value={iface.mac || '—'} mono />
+                  </div>
+                  <div className="px-4 py-3">
+                    <CopyableField
+                      label="IPv4"
+                      value={iface.ipv4.length ? iface.ipv4.join(', ') : '—'}
+                      mono
+                    />
+                  </div>
+                  <div className="px-4 py-3">
+                    <CopyableField
+                      label="IPv6"
+                      value={iface.ipv6.length ? iface.ipv6.join(', ') : '—'}
+                      mono
+                    />
                   </div>
                 </div>
-                <span
-                  className={`text-xs px-2.5 py-1 rounded-full font-medium ${
-                    iface.status === 'up'
-                      ? 'bg-green-50 text-green-600'
-                      : iface.status === 'loopback'
-                        ? 'bg-slate-100 text-slate-500'
-                        : 'bg-red-50 text-red-500'
-                  }`}
-                >
-                  {iface.status === 'up' ? '已连接' : iface.status === 'loopback' ? '回环' : '断开'}
-                </span>
               </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-sm">
-                <CopyableField label="MAC 地址" value={iface.mac || '—'} mono />
-                <CopyableField
-                  label="IPv4"
-                  value={iface.ipv4.length ? iface.ipv4.join(', ') : '—'}
-                  mono
-                />
-                <CopyableField
-                  label="IPv6"
-                  value={iface.ipv6.length ? iface.ipv6.join(', ') : '—'}
-                  mono
-                />
-              </div>
-            </div>
-          ))}
-        </div>
+            ))}
+          </div>
+        </section>
       )}
     </div>
   )
 }
 
-function SummaryCard({
+function SummaryRow({
   icon,
+  tint,
   label,
   value,
   copyable,
+  mono,
 }: {
   icon: React.ReactNode
+  tint: string
   label: string
   value: string
   copyable?: boolean
+  mono?: boolean
 }) {
   return (
-    <div className="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
-      <div className="flex items-center gap-2 text-slate-400 mb-2">
-        {icon}
-        <span className="text-xs font-medium">{label}</span>
+    <div className="fluent-list-row">
+      <div className={`fluent-icon-tile ${tint}`}>{icon}</div>
+      <div className="flex-1 min-w-0">
+        <p className="text-sm font-medium text-fluent-text">{label}</p>
+        <p
+          className={`text-xs text-fluent-textSecondary truncate ${mono ? 'font-mono' : ''}`}
+        >
+          {value}
+        </p>
       </div>
-      <div className="flex items-center gap-1 min-w-0">
-        <p className="text-lg font-semibold text-slate-800 truncate flex-1">{value}</p>
-        {copyable && <CopyButton value={value} size={16} />}
-      </div>
+      {copyable && <CopyButton value={value} size={15} />}
+      <ChevronRight size={16} className="text-fluent-textTertiary shrink-0" />
     </div>
   )
+}
+
+function StatusPill({ status }: { status: string }) {
+  if (status === 'up') return <span className="fluent-badge-ok">已连接</span>
+  if (status === 'loopback') return <span className="fluent-badge-muted">回环</span>
+  return <span className="fluent-badge-danger">断开</span>
 }

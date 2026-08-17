@@ -28,7 +28,11 @@ export default function CopyableText({
 
   return (
     <div className={`flex items-start gap-1 min-w-0 ${className}`}>
-      <span className={`flex-1 break-all ${mono ? 'font-mono text-xs text-slate-700' : 'text-slate-700'}`}>
+      <span
+        className={`flex-1 break-all ${
+          mono ? 'font-mono text-xs text-fluent-text' : 'text-fluent-text'
+        }`}
+      >
         {text}
       </span>
       <CopyButton value={value} className="mt-0.5" />
@@ -45,7 +49,7 @@ interface CopyableFieldProps {
 export function CopyableField({ label, value, mono }: CopyableFieldProps) {
   return (
     <div>
-      <p className="text-xs text-slate-400 mb-1">{label}</p>
+      <p className="text-xs text-fluent-textTertiary mb-1">{label}</p>
       <CopyableText value={value} mono={mono} />
     </div>
   )

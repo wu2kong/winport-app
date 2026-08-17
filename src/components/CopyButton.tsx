@@ -35,9 +35,9 @@ export default function CopyButton({
       type="button"
       onClick={handleCopy}
       title={copied ? '已复制' : title}
-      className={`inline-flex items-center justify-center p-1 rounded text-slate-400 hover:text-blue-500 hover:bg-blue-50 transition-colors shrink-0 ${className}`}
+      className={`inline-flex items-center justify-center p-1 rounded-fluent-sm text-fluent-textTertiary hover:text-fluent-accent hover:bg-fluent-accentSoft transition-colors shrink-0 ${className}`}
     >
-      {copied ? <Check size={size} className="text-green-500" /> : <Copy size={size} />}
+      {copied ? <Check size={size} className="text-fluent-success" /> : <Copy size={size} />}
     </button>
   )
 }

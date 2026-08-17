@@ -188,24 +188,24 @@ export default function Ports() {
   }
 
   return (
-    <div className="h-full overflow-y-auto p-6">
-      <div className="flex items-center justify-between mb-6">
+    <div className="fluent-page">
+      <div className="fluent-page-header">
         <div>
-          <h2 className="text-xl font-semibold text-slate-800">端口管理</h2>
-          <p className="text-sm text-slate-500 mt-1">查看监听端口，手动记录服务信息</p>
+          <h2 className="fluent-title">端口管理</h2>
+          <p className="fluent-subtitle">查看监听端口，手动记录服务信息</p>
         </div>
         <div className="flex gap-2">
           <button
             onClick={load}
             disabled={loading}
-            className="flex items-center gap-2 px-4 py-2 bg-white border border-slate-200 rounded-lg text-sm text-slate-600 hover:bg-slate-50 transition-colors disabled:opacity-50"
+            className="fluent-btn-secondary"
           >
             <RefreshCw size={16} className={loading ? 'animate-spin' : ''} />
             刷新
           </button>
           <button
             onClick={openAdd}
-            className="flex items-center gap-2 px-4 py-2 bg-accent text-white rounded-lg text-sm hover:bg-accentHover transition-colors"
+            className="fluent-btn-primary"
           >
             <Plus size={16} />
             添加记录
@@ -214,21 +214,21 @@ export default function Ports() {
       </div>
 
       {publicIp?.ipv4 && (
-        <div className="mb-4 flex items-center gap-2 px-4 py-3 bg-blue-50 border border-blue-100 rounded-xl text-sm">
-          <Cloud size={16} className="text-blue-500 shrink-0" />
-          <span className="text-slate-600">外网 IPv4:</span>
+        <div className="mb-4 flex items-center gap-2 px-4 py-3 fluent-card text-sm bg-fluent-accentSoft border-transparent">
+          <Cloud size={16} className="text-fluent-accent shrink-0" />
+          <span className="text-fluent-textSecondary">外网 IPv4:</span>
           <CopyableText value={publicIp.ipv4} display={publicIp.ipv4} inline mono />
-          <span className="text-slate-400 text-xs ml-2">监听 0.0.0.0 的端口可通过此外网地址访问（需路由器映射）</span>
+          <span className="text-fluent-textTertiary text-xs ml-2">监听 0.0.0.0 的端口可通过此外网地址访问（需路由器映射）</span>
         </div>
       )}
 
       {/* Listening ports */}
       <section className="mb-8">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-3">
-          <h3 className="text-sm font-medium text-slate-500 uppercase tracking-wide">
+          <h3 className="fluent-section-title">
             系统监听端口
             {!loading && listening.length > 0 && (
-              <span className="ml-2 text-slate-400 normal-case tracking-normal font-normal">
+              <span className="ml-2 text-fluent-textTertiary normal-case tracking-normal font-normal">
                 {filteredListening.length === listening.length
                   ? `共 ${listening.length} 条`
                   : `${filteredListening.length} / ${listening.length} 条`}
@@ -237,20 +237,16 @@ export default function Ports() {
           </h3>
 
           <div className="flex flex-col sm:flex-row gap-2 sm:items-center">
-            <div className="flex rounded-lg border border-slate-200 bg-white p-0.5 shrink-0">
+            <div className="flex rounded-fluent border border-fluent-strokeStrong bg-white p-0.5 shrink-0">
               {(['ALL', 'TCP', 'UDP'] as const).map((item) => (
                 <button
                   key={item}
                   type="button"
                   onClick={() => setProtocolFilter(item)}
-                  className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors ${
+                  className={`px-3 py-1.5 text-xs font-medium rounded-fluent-sm transition-colors ${
                     protocolFilter === item
-                      ? item === 'TCP'
-                        ? 'bg-blue-500 text-white'
-                        : item === 'UDP'
-                          ? 'bg-purple-500 text-white'
-                          : 'bg-slate-700 text-white'
-                      : 'text-slate-500 hover:text-slate-700 hover:bg-slate-50'
+                      ? 'bg-fluent-accent text-white'
+                      : 'text-fluent-textSecondary hover:text-fluent-text hover:bg-fluent-hover'
                   }`}
                 >
                   {item === 'ALL' ? '全部' : item}
@@ -269,20 +265,20 @@ export default function Ports() {
             <div className="relative">
               <Search
                 size={16}
-                className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none"
+                className="absolute left-3 top-1/2 -translate-y-1/2 text-fluent-textTertiary pointer-events-none"
               />
               <input
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="搜索地址或端口..."
-                className="pl-9 pr-8 py-1.5 w-full sm:w-52 text-sm border border-slate-200 rounded-lg bg-white outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-100"
+                className="fluent-search sm:w-52"
               />
               {searchQuery && (
                 <button
                   type="button"
                   onClick={() => setSearchQuery('')}
-                  className="absolute right-2 top-1/2 -translate-y-1/2 p-0.5 text-slate-400 hover:text-slate-600"
+                  className="absolute right-2 top-1/2 -translate-y-1/2 p-0.5 text-fluent-textTertiary hover:text-fluent-textSecondary"
                   title="清除搜索"
                 >
                   <X size={14} />
@@ -292,10 +288,10 @@ export default function Ports() {
           </div>
         </div>
 
-        <div className="bg-white rounded-xl border border-slate-200 overflow-hidden shadow-sm">
+        <div className="fluent-card overflow-hidden">
           <table className="w-full text-sm">
             <thead>
-              <tr className="bg-slate-50 text-slate-500 text-left">
+              <tr className="bg-fluent-surface text-fluent-textSecondary text-left">
                 <th className="px-4 py-3 font-medium w-10"></th>
                 <th className="px-4 py-3 font-medium">协议</th>
                 <th className="px-4 py-3 font-medium">地址</th>
@@ -310,19 +306,19 @@ export default function Ports() {
             <tbody>
               {loading && listening.length === 0 ? (
                 <tr>
-                  <td colSpan={9} className="px-4 py-8 text-center text-slate-400">
+                  <td colSpan={9} className="px-4 py-8 text-center text-fluent-textTertiary">
                     加载中...
                   </td>
                 </tr>
               ) : listening.length === 0 ? (
                 <tr>
-                  <td colSpan={9} className="px-4 py-8 text-center text-slate-400">
+                  <td colSpan={9} className="px-4 py-8 text-center text-fluent-textTertiary">
                     未检测到监听端口
                   </td>
                 </tr>
               ) : filteredListening.length === 0 ? (
                 <tr>
-                  <td colSpan={9} className="px-4 py-8 text-center text-slate-400">
+                  <td colSpan={9} className="px-4 py-8 text-center text-fluent-textTertiary">
                     没有匹配的端口，请调整筛选条件
                   </td>
                 </tr>
@@ -336,7 +332,7 @@ export default function Ports() {
                   return (
                   <tr
                     key={`${p.protocol}-${p.localPort}-${p.pid}-${i}`}
-                    className="border-t border-slate-100 hover:bg-slate-50 group"
+                    className="border-t border-fluent-stroke hover:bg-fluent-hover group"
                   >
                     <td className="px-2 py-2.5">
                       <CopyButton
@@ -347,11 +343,9 @@ export default function Ports() {
                     </td>
                     <td className="px-4 py-2.5">
                       <span
-                        className={`text-xs font-medium px-2 py-0.5 rounded ${
-                          p.protocol === 'TCP'
-                            ? 'bg-blue-50 text-blue-600'
-                            : 'bg-purple-50 text-purple-600'
-                        }`}
+                        className={
+                          p.protocol === 'TCP' ? 'fluent-badge-accent' : 'fluent-badge-warn'
+                        }
                       >
                         {p.protocol}
                       </span>
@@ -379,7 +373,7 @@ export default function Ports() {
                     </td>
                     <td className="px-4 py-2.5">
                       {p.state && (
-                        <span className="text-xs text-green-600 bg-green-50 px-2 py-0.5 rounded">
+                        <span className="fluent-badge-ok">
                           {p.state}
                         </span>
                       )}
@@ -407,19 +401,19 @@ export default function Ports() {
 
       {/* Manual entries */}
       <section>
-        <h3 className="text-sm font-medium text-slate-500 mb-3 uppercase tracking-wide">
+        <h3 className="text-sm font-medium text-fluent-textSecondary mb-3 uppercase tracking-wide">
           手动记录 ({manual.length})
         </h3>
         {manual.length === 0 ? (
-          <div className="bg-white rounded-xl border border-dashed border-slate-300 p-8 text-center">
-            <p className="text-slate-400 text-sm">暂无手动记录，点击「添加记录」开始</p>
+          <div className="fluent-empty">
+            <p className="text-fluent-textTertiary text-sm">暂无手动记录，点击「添加记录」开始</p>
           </div>
         ) : (
           <div className="grid gap-3">
             {manual.map((entry) => (
               <div
                 key={entry.id}
-                className="bg-white rounded-xl border border-slate-200 p-4 shadow-sm flex items-start justify-between"
+                className="fluent-card-pad flex items-start justify-between"
               >
                 <div className="flex-1">
                   <div className="flex items-center gap-3 mb-2">
@@ -427,18 +421,18 @@ export default function Ports() {
                       value={String(entry.port)}
                       display={`:${entry.port}`}
                       inline
-                      className="font-mono font-semibold text-slate-800"
+                      className="font-mono font-semibold text-fluent-text"
                     />
-                    <span className="text-xs bg-slate-100 text-slate-500 px-2 py-0.5 rounded">
+                    <span className="text-xs bg-fluent-press text-fluent-textSecondary px-2 py-0.5 rounded">
                       {entry.protocol}
                     </span>
                     {entry.serviceName && (
-                      <span className="text-sm font-medium text-slate-700">
+                      <span className="text-sm font-medium text-fluent-text">
                         {entry.serviceName}
                       </span>
                     )}
                   </div>
-                  <div className="flex gap-6 text-xs text-slate-500 flex-wrap">
+                  <div className="flex gap-6 text-xs text-fluent-textSecondary flex-wrap">
                     {entry.account && (
                       <CopyableText
                         value={entry.account}
@@ -458,13 +452,13 @@ export default function Ports() {
                 <div className="flex gap-1 ml-4">
                   <button
                     onClick={() => openEdit(entry)}
-                    className="p-2 text-slate-400 hover:text-blue-500 hover:bg-blue-50 rounded-lg transition-colors"
+                    className="fluent-icon-btn"
                   >
                     <Edit2 size={16} />
                   </button>
                   <button
                     onClick={() => handleDelete(entry.id)}
-                    className="p-2 text-slate-400 hover:text-red-500 hover:bg-red-50 rounded-lg transition-colors"
+                    className="fluent-icon-btn hover:text-fluent-danger"
                   >
                     <Trash2 size={16} />
                   </button>
@@ -477,26 +471,26 @@ export default function Ports() {
 
       {/* Form modal */}
       {killing && (
-        <div className="fixed inset-0 bg-black/30 flex items-center justify-center z-50">
-          <div className="bg-white rounded-xl shadow-xl w-full max-w-sm mx-4 p-6">
-            <h3 className="text-lg font-semibold text-slate-800 mb-2">确认结束进程</h3>
-            <p className="text-sm text-slate-500 mb-1">
+        <div className="fluent-modal-backdrop">
+          <div className="fluent-modal max-w-sm">
+            <h3 className="text-lg font-semibold text-fluent-text mb-2">确认结束进程</h3>
+            <p className="text-sm text-fluent-textSecondary mb-1">
               将强制结束以下进程，占用端口会被释放：
             </p>
-            <div className="mt-3 mb-6 rounded-lg bg-slate-50 border border-slate-100 px-3 py-2.5 text-sm space-y-1">
+            <div className="mt-3 mb-6 rounded-lg bg-fluent-surface border border-fluent-stroke px-3 py-2.5 text-sm space-y-1">
               <div className="flex justify-between gap-3">
-                <span className="text-slate-400">进程</span>
-                <span className="text-slate-700 font-medium truncate">
+                <span className="text-fluent-textTertiary">进程</span>
+                <span className="text-fluent-text font-medium truncate">
                   {killing.processName || '未知'}
                 </span>
               </div>
               <div className="flex justify-between gap-3">
-                <span className="text-slate-400">PID</span>
-                <span className="font-mono text-slate-700">{killing.pid}</span>
+                <span className="text-fluent-textTertiary">PID</span>
+                <span className="font-mono text-fluent-text">{killing.pid}</span>
               </div>
               <div className="flex justify-between gap-3">
-                <span className="text-slate-400">端口</span>
-                <span className="font-mono text-slate-700">
+                <span className="text-fluent-textTertiary">端口</span>
+                <span className="font-mono text-fluent-text">
                   {killing.protocol} {killing.localAddress}:{killing.localPort}
                 </span>
               </div>
@@ -505,14 +499,14 @@ export default function Ports() {
               <button
                 onClick={() => setKilling(null)}
                 disabled={killLoading}
-                className="px-4 py-2 text-sm text-slate-600 hover:bg-slate-100 rounded-lg disabled:opacity-50"
+                className="fluent-btn-ghost"
               >
                 取消
               </button>
               <button
                 onClick={confirmKill}
                 disabled={killLoading}
-                className="px-4 py-2 text-sm bg-red-500 text-white rounded-lg hover:bg-red-600 disabled:opacity-50"
+                className="fluent-btn-danger"
               >
                 {killLoading ? '结束中…' : '确认结束'}
               </button>
@@ -522,15 +516,15 @@ export default function Ports() {
       )}
 
       {showForm && (
-        <div className="fixed inset-0 bg-black/30 flex items-center justify-center z-50">
-          <div className="bg-white rounded-xl shadow-xl w-full max-w-md mx-4 p-6">
+        <div className="fluent-modal-backdrop">
+          <div className="fluent-modal max-w-md">
             <div className="flex items-center justify-between mb-5">
               <h3 className="text-lg font-semibold">
                 {editing ? '编辑记录' : '添加端口记录'}
               </h3>
               <button
                 onClick={() => setShowForm(false)}
-                className="p-1 text-slate-400 hover:text-slate-600"
+                className="p-1 text-fluent-textTertiary hover:text-fluent-textSecondary"
               >
                 <X size={20} />
               </button>
@@ -596,13 +590,13 @@ export default function Ports() {
             <div className="flex justify-end gap-2 mt-6">
               <button
                 onClick={() => setShowForm(false)}
-                className="px-4 py-2 text-sm text-slate-600 hover:bg-slate-100 rounded-lg"
+                className="fluent-btn-ghost"
               >
                 取消
               </button>
               <button
                 onClick={handleSave}
-                className="flex items-center gap-2 px-4 py-2 bg-accent text-white text-sm rounded-lg hover:bg-accentHover"
+                className="fluent-btn-primary"
               >
                 <Check size={16} />
                 保存
@@ -612,21 +606,6 @@ export default function Ports() {
         </div>
       )}
 
-      <style>{`
-        .input {
-          width: 100%;
-          padding: 0.5rem 0.75rem;
-          border: 1px solid #e2e8f0;
-          border-radius: 0.5rem;
-          font-size: 0.875rem;
-          outline: none;
-          transition: border-color 0.15s;
-        }
-        .input:focus {
-          border-color: #3b82f6;
-          box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.15);
-        }
-      `}</style>
     </div>
   )
 }
@@ -674,7 +653,7 @@ function AddressMultiSelect({
         className={`flex items-center gap-1.5 px-3 py-1.5 text-sm border rounded-lg bg-white transition-colors disabled:opacity-50 ${
           selected.length > 0
             ? 'border-blue-300 text-blue-700'
-            : 'border-slate-200 text-slate-600 hover:bg-slate-50'
+            : 'border-fluent-strokeStrong text-fluent-textSecondary hover:bg-fluent-surface'
         }`}
       >
         <span className="max-w-[10rem] truncate font-mono text-xs">{label}</span>
@@ -682,9 +661,9 @@ function AddressMultiSelect({
       </button>
 
       {open && (
-        <div className="absolute right-0 top-full mt-1 z-30 w-64 bg-white border border-slate-200 rounded-lg shadow-lg overflow-hidden">
-          <div className="flex items-center justify-between px-3 py-2 border-b border-slate-100 bg-slate-50">
-            <span className="text-xs text-slate-500">按地址筛选（可多选）</span>
+        <div className="absolute right-0 top-full mt-1 z-30 w-64 bg-white border border-fluent-strokeStrong rounded-lg shadow-lg overflow-hidden">
+          <div className="flex items-center justify-between px-3 py-2 border-b border-fluent-stroke bg-fluent-surface">
+            <span className="text-xs text-fluent-textSecondary">按地址筛选（可多选）</span>
             <div className="flex gap-2">
               <button
                 type="button"
@@ -696,7 +675,7 @@ function AddressMultiSelect({
               <button
                 type="button"
                 onClick={onClear}
-                className="text-xs text-slate-500 hover:text-slate-700"
+                className="text-xs text-fluent-textSecondary hover:text-fluent-text"
               >
                 清空
               </button>
@@ -710,7 +689,7 @@ function AddressMultiSelect({
                   key={addr}
                   type="button"
                   onClick={() => onToggle(addr)}
-                  className="w-full flex items-center gap-2.5 px-3 py-2 text-left text-sm hover:bg-slate-50"
+                  className="w-full flex items-center gap-2.5 px-3 py-2 text-left text-sm hover:bg-fluent-surface"
                 >
                   <span
                     className={`w-4 h-4 rounded border flex items-center justify-center shrink-0 ${
@@ -721,7 +700,7 @@ function AddressMultiSelect({
                   >
                     {checked && <Check size={11} strokeWidth={3} />}
                   </span>
-                  <span className="font-mono text-xs text-slate-700 truncate">{addr}</span>
+                  <span className="font-mono text-xs text-fluent-text truncate">{addr}</span>
                 </button>
               )
             })}
@@ -735,7 +714,7 @@ function AddressMultiSelect({
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div>
-      <label className="block text-xs font-medium text-slate-500 mb-1">{label}</label>
+      <label className="block text-xs font-medium text-fluent-textSecondary mb-1">{label}</label>
       {children}
     </div>
   )

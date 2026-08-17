@@ -129,15 +129,15 @@ export default function Forwarding() {
   }
 
   return (
-    <div className="h-full overflow-y-auto p-6">
-      <div className="flex items-center justify-between mb-6">
+    <div className="fluent-page">
+      <div className="fluent-page-header">
         <div>
-          <h2 className="text-xl font-semibold text-slate-800">端口转发</h2>
-          <p className="text-sm text-slate-500 mt-1">通过 SSH 隧道进行端口转发</p>
+          <h2 className="fluent-title">端口转发</h2>
+          <p className="fluent-subtitle">通过 SSH 隧道进行端口转发</p>
         </div>
         <button
           onClick={openAdd}
-          className="flex items-center gap-2 px-4 py-2 bg-accent text-white rounded-lg text-sm hover:bg-accentHover transition-colors"
+          className="fluent-btn-primary"
         >
           <Plus size={16} />
           新建隧道
@@ -145,9 +145,9 @@ export default function Forwarding() {
       </div>
 
       {tunnels.length === 0 ? (
-        <div className="bg-white rounded-xl border border-dashed border-slate-300 p-12 text-center">
-          <p className="text-slate-400 mb-2">暂无转发隧道</p>
-          <p className="text-slate-400 text-sm">
+        <div className="fluent-empty">
+          <p className="text-fluent-textTertiary mb-2">暂无转发隧道</p>
+          <p className="text-fluent-textTertiary text-sm">
             需要系统已安装 OpenSSH 客户端（Windows 10+ 自带）
           </p>
         </div>
@@ -156,21 +156,21 @@ export default function Forwarding() {
           {tunnels.map((tunnel) => (
             <div
               key={tunnel.id}
-              className="bg-white rounded-xl border border-slate-200 p-5 shadow-sm"
+              className="fluent-card-pad"
             >
               <div className="flex items-start justify-between">
                 <div className="flex-1">
                   <div className="flex items-center gap-3 mb-2">
-                    <h3 className="font-medium text-slate-800">
+                    <h3 className="font-medium text-fluent-text">
                       {tunnel.name || `${tunnel.sshHost}:${tunnel.localPort}`}
                     </h3>
                     <StatusBadge status={tunnel.status} />
-                    <span className="text-xs bg-slate-100 text-slate-500 px-2 py-0.5 rounded">
+                    <span className="text-xs bg-fluent-press text-fluent-textSecondary px-2 py-0.5 rounded">
                       {typeLabels[tunnel.type]}
                     </span>
                   </div>
 
-                  <div className="grid grid-cols-2 gap-x-8 gap-y-1.5 text-xs text-slate-500">
+                  <div className="grid grid-cols-2 gap-x-8 gap-y-1.5 text-xs text-fluent-textSecondary">
                     <div className="flex items-center gap-1">
                       <span>SSH:</span>
                       <CopyableText
@@ -212,8 +212,8 @@ export default function Forwarding() {
                         <CopyableText value={tunnel.sshKeyPath} mono className="flex-1 min-w-0" />
                       </div>
                     )}
-                    <div className="col-span-2 flex items-center gap-1 mt-1 pt-1 border-t border-slate-100">
-                      <span className="shrink-0 text-slate-400">命令:</span>
+                    <div className="col-span-2 flex items-center gap-1 mt-1 pt-1 border-t border-fluent-stroke">
+                      <span className="shrink-0 text-fluent-textTertiary">命令:</span>
                       <CopyableText
                         value={buildSshCommand(tunnel)}
                         mono
@@ -231,13 +231,13 @@ export default function Forwarding() {
                   <CopyButton
                     value={buildSshCommand(tunnel)}
                     title="复制 SSH 命令"
-                    className="text-slate-400"
+                    className="text-fluent-textTertiary"
                   />
                   {tunnel.status === 'running' ? (
                     <button
                       onClick={() => handleStop(tunnel.id)}
                       disabled={actionLoading === tunnel.id}
-                      className="p-2 text-orange-500 hover:bg-orange-50 rounded-lg transition-colors disabled:opacity-50"
+                      className="p-2 text-orange-500 hover:bg-orange-50 rounded-fluent transition-colors disabled:opacity-50"
                       title="停止"
                     >
                       <Square size={16} />
@@ -246,7 +246,7 @@ export default function Forwarding() {
                     <button
                       onClick={() => handleStart(tunnel.id)}
                       disabled={actionLoading === tunnel.id}
-                      className="p-2 text-green-500 hover:bg-green-50 rounded-lg transition-colors disabled:opacity-50"
+                      className="p-2 text-green-500 hover:bg-green-50 rounded-fluent transition-colors disabled:opacity-50"
                       title="启动"
                     >
                       <Play size={16} />
@@ -255,14 +255,14 @@ export default function Forwarding() {
                   <button
                     onClick={() => openEdit(tunnel)}
                     disabled={tunnel.status === 'running'}
-                    className="p-2 text-slate-400 hover:text-blue-500 hover:bg-blue-50 rounded-lg transition-colors disabled:opacity-30"
+                    className="fluent-icon-btn disabled:opacity-30"
                   >
                     <Edit2 size={16} />
                   </button>
                   <button
                     onClick={() => handleDelete(tunnel.id)}
                     disabled={actionLoading === tunnel.id}
-                    className="p-2 text-slate-400 hover:text-red-500 hover:bg-red-50 rounded-lg transition-colors disabled:opacity-50"
+                    className="fluent-icon-btn hover:text-fluent-danger"
                   >
                     <Trash2 size={16} />
                   </button>
@@ -274,15 +274,15 @@ export default function Forwarding() {
       )}
 
       {showForm && (
-        <div className="fixed inset-0 bg-black/30 flex items-center justify-center z-50">
-          <div className="bg-white rounded-xl shadow-xl w-full max-w-lg mx-4 p-6 max-h-[90vh] overflow-y-auto">
+        <div className="fluent-modal-backdrop">
+          <div className="fluent-modal max-w-lg">
             <div className="flex items-center justify-between mb-5">
               <h3 className="text-lg font-semibold">
                 {editing ? '编辑隧道' : '新建转发隧道'}
               </h3>
               <button
                 onClick={() => setShowForm(false)}
-                className="p-1 text-slate-400 hover:text-slate-600"
+                className="p-1 text-fluent-textTertiary hover:text-fluent-textSecondary"
               >
                 <X size={20} />
               </button>
@@ -316,8 +316,8 @@ export default function Forwarding() {
                 </select>
               </Field>
 
-              <div className="border-t border-slate-100 pt-4">
-                <p className="text-xs font-medium text-slate-400 mb-3 uppercase">
+              <div className="border-t border-fluent-stroke pt-4">
+                <p className="text-xs font-medium text-fluent-textTertiary mb-3 uppercase">
                   SSH 连接
                 </p>
                 <div className="grid grid-cols-3 gap-3">
@@ -371,16 +371,16 @@ export default function Forwarding() {
                     />
                     <button
                       onClick={selectKeyFile}
-                      className="px-3 border border-slate-200 rounded-lg hover:bg-slate-50"
+                      className="px-3 border border-fluent-strokeStrong rounded-fluent hover:bg-fluent-hover"
                     >
-                      <FolderOpen size={16} className="text-slate-400" />
+                      <FolderOpen size={16} className="text-fluent-textTertiary" />
                     </button>
                   </div>
                 </Field>
               </div>
 
-              <div className="border-t border-slate-100 pt-4">
-                <p className="text-xs font-medium text-slate-400 mb-3 uppercase">
+              <div className="border-t border-fluent-stroke pt-4">
+                <p className="text-xs font-medium text-fluent-textTertiary mb-3 uppercase">
                   转发配置
                 </p>
                 <Field label="本地端口">
@@ -431,13 +431,13 @@ export default function Forwarding() {
             <div className="flex justify-end gap-2 mt-6">
               <button
                 onClick={() => setShowForm(false)}
-                className="px-4 py-2 text-sm text-slate-600 hover:bg-slate-100 rounded-lg"
+                className="fluent-btn-ghost"
               >
                 取消
               </button>
               <button
                 onClick={handleSave}
-                className="flex items-center gap-2 px-4 py-2 bg-accent text-white text-sm rounded-lg hover:bg-accentHover"
+                className="fluent-btn-primary"
               >
                 <Check size={16} />
                 保存
@@ -447,29 +447,15 @@ export default function Forwarding() {
         </div>
       )}
 
-      <style>{`
-        .input {
-          width: 100%;
-          padding: 0.5rem 0.75rem;
-          border: 1px solid #e2e8f0;
-          border-radius: 0.5rem;
-          font-size: 0.875rem;
-          outline: none;
-        }
-        .input:focus {
-          border-color: #3b82f6;
-          box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.15);
-        }
-      `}</style>
     </div>
   )
 }
 
 function StatusBadge({ status }: { status: string }) {
   const styles: Record<string, string> = {
-    running: 'bg-green-50 text-green-600',
-    stopped: 'bg-slate-100 text-slate-500',
-    error: 'bg-red-50 text-red-500',
+    running: 'fluent-badge-ok',
+    stopped: 'fluent-badge-muted',
+    error: 'fluent-badge-danger',
   }
   const labels: Record<string, string> = {
     running: '运行中',
@@ -477,7 +463,7 @@ function StatusBadge({ status }: { status: string }) {
     error: '错误',
   }
   return (
-    <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${styles[status] || styles.stopped}`}>
+    <span className={styles[status] || styles.stopped}>
       {labels[status] || status}
     </span>
   )
@@ -486,7 +472,7 @@ function StatusBadge({ status }: { status: string }) {
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div className="mb-3">
-      <label className="block text-xs font-medium text-slate-500 mb-1">{label}</label>
+      <label className="block text-xs font-medium text-fluent-textSecondary mb-1">{label}</label>
       {children}
     </div>
   )

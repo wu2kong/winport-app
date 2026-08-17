@@ -21,7 +21,7 @@ export async function loadHostInfo(options?: {
   background?: boolean
 }): Promise<HostInfo> {
   const force = options?.force ?? false
-  const background = options?.background ?? false
+  void options?.background
 
   if (!force && cache && !isHostInfoStale()) {
     return cache

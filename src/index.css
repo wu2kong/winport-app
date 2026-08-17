@@ -2,6 +2,24 @@
 @tailwind components;
 @tailwind utilities;
 
+:root {
+  --fluent-bg: #f3f3f3;
+  --fluent-surface: #f9f9f9;
+  --fluent-card: #ffffff;
+  --fluent-stroke: rgba(0, 0, 0, 0.06);
+  --fluent-stroke-strong: rgba(0, 0, 0, 0.1);
+  --fluent-text: #1a1a1a;
+  --fluent-text-secondary: #5d5d5d;
+  --fluent-text-tertiary: #8a8a8a;
+  --fluent-accent: #005fb8;
+  --fluent-accent-hover: #0056a4;
+  --fluent-accent-soft: rgba(0, 95, 184, 0.1);
+  --fluent-hover: rgba(0, 0, 0, 0.04);
+  --fluent-press: rgba(0, 0, 0, 0.06);
+  --fluent-radius: 8px;
+  --fluent-shadow: 0 2px 4px rgba(0, 0, 0, 0.04), 0 0 2px rgba(0, 0, 0, 0.06);
+}
+
 * {
   margin: 0;
   padding: 0;
@@ -9,16 +27,24 @@
 }
 
 body {
-  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
-  background: #f1f5f9;
-  color: #1e293b;
+  font-family: 'Segoe UI Variable', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  background:
+    radial-gradient(1200px 600px at 10% -10%, rgba(0, 95, 184, 0.07), transparent 55%),
+    radial-gradient(900px 500px at 100% 0%, rgba(0, 153, 188, 0.05), transparent 50%),
+    var(--fluent-bg);
+  color: var(--fluent-text);
   overflow: hidden;
   user-select: none;
+  -webkit-font-smoothing: antialiased;
+}
+
+#root {
+  height: 100vh;
 }
 
 ::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
+  width: 8px;
+  height: 8px;
 }
 
 ::-webkit-scrollbar-track {
@@ -26,10 +52,163 @@ body {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #cbd5e1;
-  border-radius: 3px;
+  background: rgba(0, 0, 0, 0.18);
+  border-radius: 4px;
+  border: 2px solid transparent;
+  background-clip: content-box;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #94a3b8;
+  background: rgba(0, 0, 0, 0.28);
+  background-clip: content-box;
+  border: 2px solid transparent;
+}
+
+@layer components {
+  .fluent-page {
+    @apply h-full overflow-y-auto px-8 py-6;
+  }
+
+  .fluent-page-header {
+    @apply flex items-start justify-between gap-4 mb-6;
+  }
+
+  .fluent-title {
+    @apply text-[28px] font-semibold tracking-tight text-fluent-text leading-tight;
+  }
+
+  .fluent-subtitle {
+    @apply text-sm text-fluent-textSecondary mt-1;
+  }
+
+  .fluent-section-title {
+    @apply text-[13px] font-semibold text-fluent-textSecondary mb-2 px-1;
+  }
+
+  .fluent-card {
+    @apply bg-fluent-card rounded-fluent border border-fluent-stroke shadow-fluent;
+  }
+
+  .fluent-card-pad {
+    @apply fluent-card p-4;
+  }
+
+  .fluent-list {
+    @apply fluent-card overflow-hidden divide-y divide-fluent-stroke;
+  }
+
+  .fluent-list-row {
+    @apply flex items-center gap-3 px-4 py-3 transition-colors;
+  }
+
+  .fluent-list-row:hover {
+    background: var(--fluent-hover);
+  }
+
+  .fluent-icon-tile {
+    @apply w-10 h-10 rounded-fluent flex items-center justify-center shrink-0;
+  }
+
+  .fluent-btn {
+    @apply inline-flex items-center justify-center gap-2 px-3.5 py-1.5 text-sm font-medium
+      rounded-fluent-sm transition-colors disabled:opacity-50 disabled:pointer-events-none;
+  }
+
+  .fluent-btn-primary {
+    @apply fluent-btn bg-fluent-accent text-white hover:bg-fluent-accentHover;
+  }
+
+  .fluent-btn-secondary {
+    @apply fluent-btn bg-white text-fluent-text border border-fluent-strokeStrong
+      hover:bg-fluent-hover;
+  }
+
+  .fluent-btn-ghost {
+    @apply fluent-btn text-fluent-textSecondary hover:bg-fluent-hover hover:text-fluent-text;
+  }
+
+  .fluent-btn-danger {
+    @apply fluent-btn bg-fluent-danger text-white hover:brightness-95;
+  }
+
+  .fluent-icon-btn {
+    @apply p-2 rounded-fluent-sm text-fluent-textTertiary transition-colors
+      hover:bg-fluent-hover hover:text-fluent-text disabled:opacity-40 disabled:pointer-events-none;
+  }
+
+  .fluent-search {
+    @apply w-full pl-9 pr-8 py-2 text-sm bg-white border border-fluent-strokeStrong
+      rounded-full outline-none transition-shadow
+      placeholder:text-fluent-textTertiary
+      focus:border-fluent-accent focus:ring-2 focus:ring-fluent-accentSoft;
+  }
+
+  .fluent-badge {
+    @apply text-xs px-2 py-0.5 rounded-full font-medium;
+  }
+
+  .fluent-badge-ok {
+    @apply fluent-badge bg-fluent-successSoft text-fluent-success;
+  }
+
+  .fluent-badge-muted {
+    @apply fluent-badge bg-fluent-press text-fluent-textSecondary;
+  }
+
+  .fluent-badge-danger {
+    @apply fluent-badge bg-fluent-dangerSoft text-fluent-danger;
+  }
+
+  .fluent-badge-warn {
+    @apply fluent-badge bg-fluent-warnSoft text-fluent-warn;
+  }
+
+  .fluent-badge-accent {
+    @apply fluent-badge bg-fluent-accentSoft text-fluent-accent;
+  }
+
+  .fluent-empty {
+    @apply fluent-card border-dashed p-10 text-center text-sm text-fluent-textTertiary;
+  }
+
+  .fluent-modal-backdrop {
+    @apply fixed inset-0 z-50 flex items-center justify-center;
+    background: rgba(0, 0, 0, 0.28);
+    backdrop-filter: blur(4px);
+  }
+
+  .fluent-modal {
+    @apply bg-white rounded-fluent-lg shadow-fluent-lg w-full mx-4 p-6 max-h-[90vh] overflow-y-auto;
+    border: 1px solid var(--fluent-stroke-strong);
+  }
+
+  .fluent-toggle {
+    @apply relative inline-flex h-5 w-10 shrink-0 cursor-pointer rounded-full transition-colors
+      disabled:opacity-50 disabled:cursor-not-allowed;
+  }
+
+  .fluent-toggle-knob {
+    @apply absolute top-0.5 left-0.5 h-4 w-4 rounded-full bg-white shadow transition-transform;
+  }
+
+  .input {
+    width: 100%;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid var(--fluent-stroke-strong);
+    border-radius: 4px;
+    font-size: 0.875rem;
+    outline: none;
+    background: #fff;
+    color: var(--fluent-text);
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+
+  .input:focus {
+    border-color: var(--fluent-accent);
+    box-shadow: 0 0 0 2px var(--fluent-accent-soft);
+  }
+
+  .input::placeholder {
+    color: var(--fluent-text-tertiary);
+  }
 }
