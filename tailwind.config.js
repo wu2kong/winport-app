@@ -33,10 +33,11 @@ export default {
       },
       fontFamily: {
         sans: [
-          '"Segoe UI Variable"',
-          '"Segoe UI"',
           'system-ui',
           '-apple-system',
+          'BlinkMacSystemFont',
+          '"Segoe UI Variable"',
+          '"Segoe UI"',
           'sans-serif',
         ],
       },

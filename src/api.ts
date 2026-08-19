@@ -25,6 +25,9 @@ export const api = {
   deleteTunnel: (id: string) => invoke<void>('delete_tunnel', { id }),
   startTunnel: (id: string) => invoke<TunnelConfig>('start_tunnel', { id }),
   stopTunnel: (id: string) => invoke<TunnelConfig>('stop_tunnel', { id }),
+  getExternalAccessIp: () => invoke<string>('get_external_access_ip'),
+  setExternalAccessIp: (ip: string) =>
+    invoke<string>('set_external_access_ip', { ip }),
   getSites: () => invoke<WebSiteConfig[]>('get_sites'),
   saveSite: (site: WebSiteConfig) => invoke<void>('save_site', { site }),
   deleteSite: (id: string) => invoke<void>('delete_site', { id }),

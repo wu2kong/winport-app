@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>NSBluetoothAlwaysUsageDescription</key>
+  <string>WinPort 需要访问蓝牙以查看适配器与已配对设备，并支持开关蓝牙。</string>
+  <key>NSBluetoothPeripheralUsageDescription</key>
+  <string>WinPort 需要访问蓝牙以列出已配对设备。</string>
+</dict>
+</plist>

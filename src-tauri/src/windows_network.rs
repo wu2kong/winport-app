@@ -1,4 +1,5 @@
 use crate::app::{NetworkInterface, ipv4_proximity_rank, interface_proximity_rank};
+use crate::network::detect_interface_type;
 use base64::Engine;
 use serde::Deserialize;
 use std::process::Command;
@@ -60,46 +61,8 @@ $bytes = [System.Text.Encoding]::UTF8.GetBytes($json)
     String::from_utf8(bytes).map_err(|e| format!("网络地址非 UTF-8: {}", e))
 }
 
-pub fn is_cgnat_v4(ip: &str) -> bool {
-    let Some(rest) = ip.strip_prefix("100.") else {
-        return false;
-    };
-    let Some(second) = rest.split('.').next() else {
-        return false;
-    };
-    second
-        .parse::<u8>()
-        .map(|n| (64..=127).contains(&n))
-        .unwrap_or(false)
-}
-
 fn is_guid_like(name: &str) -> bool {
     name.contains('{') || (name.len() > 36 && name.chars().filter(|c| *c == '-').count() >= 4)
-}
-
-pub fn detect_interface_type(name: &str, ip: &str) -> String {
-    let lower = name.to_lowercase();
-    if lower.contains("loopback") || ip.starts_with("127.") {
-        return "Loopback".to_string();
-    }
-    if is_cgnat_v4(ip)
-        || lower.contains("tailscale")
-        || lower.contains("wireguard")
-        || lower.contains("zerotier")
-        || lower.contains("nodebaby")
-        || lower.contains("wintun")
-        || lower.contains("tun")
-        || lower.contains("tap")
-        || lower.contains("vpn")
-        || lower.contains("vethernet")
-        || lower.contains("hyper-v")
-    {
-        return "VPN/虚拟网卡".to_string();
-    }
-    if ip.starts_with("10.") && (lower.contains("virtual") || lower.contains("vethernet")) {
-        return "VPN/虚拟网卡".to_string();
-    }
-    "Ethernet/WiFi".to_string()
 }
 
 fn parse_address_rows(json: &str) -> Vec<AddressRow> {

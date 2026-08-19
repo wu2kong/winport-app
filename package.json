@@ -1,7 +1,7 @@
 {
   "name": "winport",
   "version": "1.0.0",
-  "description": "Windows 网络管理工具 - IP/端口/转发",
+  "description": "OnlyOneThing - 跨平台网络管理工具 - IP/端口/转发",
   "type": "module",
   "scripts": {
     "dev": "vite",

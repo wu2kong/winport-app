@@ -497,17 +497,22 @@ fn percent_encode(input: &str) -> String {
 }
 
 fn path_is_within(path: &Path, root: &Path) -> bool {
-    let normalize = |p: &Path| {
-        p.to_string_lossy()
-            .trim_start_matches(r"\\?\")
-            .replace('/', "\\")
-            .to_ascii_lowercase()
-    };
-    let path_s = normalize(path);
-    let root_s = normalize(root);
-    path_s == root_s
-        || path_s.starts_with(&(root_s.clone() + "\\"))
-        || path_s.starts_with(&(root_s + "/"))
+    #[cfg(windows)]
+    {
+        let normalize = |p: &Path| {
+            p.to_string_lossy()
+                .trim_start_matches(r"\\?\")
+                .replace('/', "\\")
+                .to_ascii_lowercase()
+        };
+        let path_s = normalize(path);
+        let root_s = normalize(root);
+        path_s == root_s || path_s.starts_with(&(root_s + "\\"))
+    }
+    #[cfg(not(windows))]
+    {
+        path.starts_with(root)
+    }
 }
 
 fn percent_decode(input: &str) -> String {
@@ -580,7 +585,14 @@ pub fn open_directory(path: &str) -> Result<(), String> {
             .spawn()
             .map_err(|e| format!("打开目录失败: {}", e))?;
     }
-    #[cfg(not(windows))]
+    #[cfg(target_os = "macos")]
+    {
+        std::process::Command::new("/usr/bin/open")
+            .arg(path)
+            .spawn()
+            .map_err(|e| format!("打开目录失败: {}", e))?;
+    }
+    #[cfg(all(unix, not(target_os = "macos")))]
     {
         std::process::Command::new("xdg-open")
             .arg(path)
@@ -598,7 +610,14 @@ pub fn open_url(url: &str) -> Result<(), String> {
             .spawn()
             .map_err(|e| format!("打开浏览器失败: {}", e))?;
     }
-    #[cfg(not(windows))]
+    #[cfg(target_os = "macos")]
+    {
+        std::process::Command::new("/usr/bin/open")
+            .arg(url)
+            .spawn()
+            .map_err(|e| format!("打开浏览器失败: {}", e))?;
+    }
+    #[cfg(all(unix, not(target_os = "macos")))]
     {
         std::process::Command::new("xdg-open")
             .arg(url)

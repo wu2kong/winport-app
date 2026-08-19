@@ -1,7 +1,7 @@
 [package]
 name = "winport"
 version = "1.0.0"
-description = "Windows 网络管理工具"
+description = "跨平台网络管理工具"
 authors = ["WinPort"]
 edition = "2021"
 

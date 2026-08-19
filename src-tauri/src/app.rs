@@ -74,6 +74,9 @@ struct AppData {
     tunnels: Vec<TunnelConfig>,
     #[serde(default)]
     sites: Vec<crate::web::WebSiteConfig>,
+    /// 用于生成站点外网访问链接的公网 IP / 域名。
+    #[serde(default)]
+    external_access_ip: String,
 }
 
 pub struct AppState {
@@ -136,7 +139,7 @@ pub(crate) fn ipv4_proximity_rank(ip: &str) -> u8 {
     if ip.starts_with("10.") {
         return 3;
     }
-    if crate::windows_network::is_cgnat_v4(ip) {
+    if crate::network::is_cgnat_v4(ip) {
         return 3;
     }
     if ip.starts_with("169.254.") {
@@ -193,7 +196,8 @@ fn get_host_info() -> Result<HostInfo, String> {
                 }
                 std::net::IpAddr::V6(v6) => {
                     let ip = v6.to_string();
-                    if !v6.is_loopback() && !entry.ipv6.contains(&ip) {
+                    if !v6.is_loopback() && !v6.is_unicast_link_local() && !entry.ipv6.contains(&ip)
+                    {
                         entry.ipv6.push(ip);
                     }
                 }
@@ -254,6 +258,15 @@ fn get_host_info() -> Result<HostInfo, String> {
     #[cfg(windows)]
     crate::windows_network::supplement_interfaces(&mut interfaces);
 
+    #[cfg(target_os = "macos")]
+    crate::macos_network::supplement_interfaces(&mut interfaces);
+
+    interfaces.retain(|iface| {
+        iface.status == "loopback"
+            || !iface.ipv4.is_empty()
+            || !iface.ipv6.is_empty()
+    });
+
     Ok(HostInfo {
         hostname,
         interfaces,
@@ -286,12 +299,57 @@ fn get_process_name(pid: u32) -> String {
 }
 
 #[cfg(not(windows))]
+#[allow(dead_code)]
 fn get_process_name(pid: u32) -> String {
+    let output = Command::new("ps")
+        .args(["-p", &pid.to_string(), "-o", "comm="])
+        .output();
+    if let Ok(output) = output {
+        let name = String::from_utf8_lossy(&output.stdout).trim().to_string();
+        if !name.is_empty() {
+            return name;
+        }
+    }
     format!("PID:{}", pid)
+}
+
+fn ssh_bin() -> &'static str {
+    #[cfg(target_os = "macos")]
+    {
+        "/usr/bin/ssh"
+    }
+    #[cfg(not(target_os = "macos"))]
+    {
+        "ssh"
+    }
+}
+
+#[cfg(target_os = "macos")]
+fn inherit_macos_ssh_env(cmd: &mut Command) {
+    if let Ok(output) = Command::new("/bin/launchctl")
+        .args(["getenv", "SSH_AUTH_SOCK"])
+        .output()
+    {
+        let sock = String::from_utf8_lossy(&output.stdout).trim().to_string();
+        if !sock.is_empty() {
+            cmd.env("SSH_AUTH_SOCK", sock);
+        }
+    }
 }
 
 #[tauri::command]
 fn get_listening_ports() -> Result<Vec<ListeningPort>, String> {
+    #[cfg(not(windows))]
+    {
+        return crate::macos_network::get_listening_ports();
+    }
+
+    #[cfg(windows)]
+    get_listening_ports_windows()
+}
+
+#[cfg(windows)]
+fn get_listening_ports_windows() -> Result<Vec<ListeningPort>, String> {
     let output = Command::new("netstat")
         .args(["-ano"])
         .output()
@@ -390,12 +448,23 @@ fn kill_process(pid: u32) -> Result<(), String> {
 
     #[cfg(not(windows))]
     {
-        let status = Command::new("kill")
+        let output = Command::new("kill")
             .args(["-9", &pid.to_string()])
-            .status()
+            .output()
             .map_err(|e| format!("执行 kill 失败: {}", e))?;
-        if !status.success() {
-            return Err(format!("结束进程 {} 失败", pid));
+        if !output.status.success() {
+            let stderr = String::from_utf8_lossy(&output.stderr);
+            let stdout = String::from_utf8_lossy(&output.stdout);
+            let msg = if !stderr.trim().is_empty() {
+                stderr.trim().to_string()
+            } else {
+                stdout.trim().to_string()
+            };
+            return Err(if msg.is_empty() {
+                format!("结束进程 {} 失败", pid)
+            } else {
+                format!("结束进程失败: {}", msg)
+            });
         }
     }
 
@@ -536,11 +605,21 @@ fn start_tunnel(
 
     args.push(format!("{}@{}", tunnel.ssh_user, tunnel.ssh_host));
 
-    let child = Command::new("ssh")
-        .args(&args)
+    let mut cmd = Command::new(ssh_bin());
+    cmd.args(&args)
         .stdin(Stdio::null())
         .stdout(Stdio::null())
-        .stderr(Stdio::piped())
+        .stderr(Stdio::piped());
+
+    #[cfg(unix)]
+    {
+        use std::os::unix::process::CommandExt;
+        cmd.process_group(0);
+    }
+    #[cfg(target_os = "macos")]
+    inherit_macos_ssh_env(&mut cmd);
+
+    let child = cmd
         .spawn()
         .map_err(|e| format!("启动 SSH 失败，请确保已安装 OpenSSH: {}", e))?;
 
@@ -601,6 +680,23 @@ fn open_bluetooth_settings() -> Result<(), String> {
 #[tauri::command]
 fn get_public_ips() -> Result<crate::public_ip::PublicIpInfo, String> {
     Ok(crate::public_ip::fetch_public_ips())
+}
+
+#[tauri::command]
+fn get_external_access_ip(state: State<AppState>) -> Result<String, String> {
+    Ok(state.data.lock().unwrap().external_access_ip.clone())
+}
+
+#[tauri::command]
+fn set_external_access_ip(
+    app: AppHandle,
+    state: State<AppState>,
+    ip: String,
+) -> Result<String, String> {
+    let trimmed = ip.trim().to_string();
+    state.data.lock().unwrap().external_access_ip = trimmed.clone();
+    save_data(&app, &state)?;
+    Ok(trimmed)
 }
 
 #[tauri::command]
@@ -808,6 +904,8 @@ pub fn run() {
             set_bluetooth_enabled,
             open_bluetooth_settings,
             get_public_ips,
+            get_external_access_ip,
+            set_external_access_ip,
             get_sites,
             save_site,
             delete_site,
@@ -820,4 +918,30 @@ pub fn run() {
         ])
         .run(tauri::generate_context!())
         .expect("启动 WinPort 失败");
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn host_info_has_named_interface_and_mac() {
+        let info = get_host_info().expect("host info");
+        assert!(!info.hostname.is_empty());
+        assert!(
+            info.interfaces.iter().any(|i| !i.ipv4.is_empty()),
+            "should have at least one IPv4 interface"
+        );
+        let lan = info.interfaces.iter().find(|i| {
+            i.ipv4.iter().any(|ip| ip.starts_with("192.168.") || ip.starts_with("10."))
+        });
+        if let Some(iface) = lan {
+            assert!(
+                !iface.mac.is_empty() && iface.mac.contains(':'),
+                "LAN interface {} should have a MAC, got {:?}",
+                iface.name,
+                iface.mac
+            );
+        }
+    }
 }

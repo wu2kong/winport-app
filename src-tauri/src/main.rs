@@ -2,8 +2,14 @@
 
 mod app;
 mod bluetooth;
+mod network;
 mod public_ip;
 mod web;
+
+#[cfg(not(windows))]
+mod macos_network;
+
+#[cfg(windows)]
 mod windows_network;
 
 fn main() {
