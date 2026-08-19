@@ -38,6 +38,8 @@ function addressSortKey(addr: string): number {
 
 type ProtocolFilter = 'ALL' | 'TCP' | 'UDP'
 
+const DEFAULT_ADDRESS_FILTER = ['0.0.0.0', '127.0.0.1'] as const
+
 function matchesSearch(
   port: ListeningPort,
   query: string,
@@ -82,8 +84,8 @@ export default function Ports() {
   const [showForm, setShowForm] = useState(false)
   const [editing, setEditing] = useState<ManualPortEntry | null>(null)
   const [form, setForm] = useState<ManualPortEntry>(emptyEntry())
-  const [protocolFilter, setProtocolFilter] = useState<ProtocolFilter>('ALL')
-  const [addressFilter, setAddressFilter] = useState<string[]>([])
+  const [protocolFilter, setProtocolFilter] = useState<ProtocolFilter>('TCP')
+  const [addressFilter, setAddressFilter] = useState<string[]>([...DEFAULT_ADDRESS_FILTER])
   const [searchQuery, setSearchQuery] = useState('')
   const [killing, setKilling] = useState<ListeningPort | null>(null)
   const [killLoading, setKillLoading] = useState(false)
@@ -188,8 +190,8 @@ export default function Ports() {
   }
 
   return (
-    <div className="fluent-page">
-      <div className="fluent-page-header">
+    <div className="fluent-page !py-4">
+      <div className="fluent-page-header !mb-4">
         <div>
           <h2 className="fluent-title">端口管理</h2>
           <p className="fluent-subtitle">查看监听端口，手动记录服务信息</p>
@@ -214,7 +216,7 @@ export default function Ports() {
       </div>
 
       {publicIp?.ipv4 && (
-        <div className="mb-4 flex items-center gap-2 px-4 py-3 fluent-card text-sm bg-fluent-accentSoft border-transparent">
+        <div className="mb-3 flex items-center gap-2 px-3 py-2 fluent-card text-xs bg-fluent-accentSoft border-transparent">
           <Cloud size={16} className="text-fluent-accent shrink-0" />
           <span className="text-fluent-textSecondary">外网 IPv4:</span>
           <CopyableText value={publicIp.ipv4} display={publicIp.ipv4} inline mono />
@@ -223,8 +225,8 @@ export default function Ports() {
       )}
 
       {/* Listening ports */}
-      <section className="mb-8">
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-3">
+      <section className="mb-5">
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-2">
           <h3 className="fluent-section-title">
             系统监听端口
             {!loading && listening.length > 0 && (
@@ -288,37 +290,37 @@ export default function Ports() {
           </div>
         </div>
 
-        <div className="fluent-card overflow-hidden">
-          <table className="w-full text-sm">
-            <thead>
-              <tr className="bg-fluent-surface text-fluent-textSecondary text-left">
-                <th className="px-4 py-3 font-medium w-10"></th>
-                <th className="px-4 py-3 font-medium">协议</th>
-                <th className="px-4 py-3 font-medium">地址</th>
-                <th className="px-4 py-3 font-medium">端口</th>
-                <th className="px-4 py-3 font-medium">外网访问</th>
-                <th className="px-4 py-3 font-medium">进程</th>
-                <th className="px-4 py-3 font-medium">PID</th>
-                <th className="px-4 py-3 font-medium">状态</th>
-                <th className="px-4 py-3 font-medium w-20">操作</th>
+        <div className="fluent-card overflow-hidden max-h-[min(560px,calc(100vh-15rem))] overflow-y-auto">
+          <table className="w-full text-xs">
+            <thead className="sticky top-0 z-10 bg-fluent-surface shadow-[0_1px_0_var(--fluent-stroke)]">
+              <tr className="text-fluent-textSecondary text-left">
+                <th className="px-2 py-1.5 font-medium w-8"></th>
+                <th className="px-2 py-1.5 font-medium">协议</th>
+                <th className="px-2 py-1.5 font-medium">地址</th>
+                <th className="px-2 py-1.5 font-medium">端口</th>
+                <th className="px-2 py-1.5 font-medium">外网访问</th>
+                <th className="px-2 py-1.5 font-medium">进程</th>
+                <th className="px-2 py-1.5 font-medium">PID</th>
+                <th className="px-2 py-1.5 font-medium">状态</th>
+                <th className="px-2 py-1.5 font-medium w-16">操作</th>
               </tr>
             </thead>
             <tbody>
               {loading && listening.length === 0 ? (
                 <tr>
-                  <td colSpan={9} className="px-4 py-8 text-center text-fluent-textTertiary">
+                  <td colSpan={9} className="px-3 py-6 text-center text-fluent-textTertiary">
                     加载中...
                   </td>
                 </tr>
               ) : listening.length === 0 ? (
                 <tr>
-                  <td colSpan={9} className="px-4 py-8 text-center text-fluent-textTertiary">
+                  <td colSpan={9} className="px-3 py-6 text-center text-fluent-textTertiary">
                     未检测到监听端口
                   </td>
                 </tr>
               ) : filteredListening.length === 0 ? (
                 <tr>
-                  <td colSpan={9} className="px-4 py-8 text-center text-fluent-textTertiary">
+                  <td colSpan={9} className="px-3 py-6 text-center text-fluent-textTertiary">
                     没有匹配的端口，请调整筛选条件
                   </td>
                 </tr>
@@ -332,61 +334,64 @@ export default function Ports() {
                   return (
                   <tr
                     key={`${p.protocol}-${p.localPort}-${p.pid}-${i}`}
-                    className="border-t border-fluent-stroke hover:bg-fluent-hover group"
+                    className="border-t border-fluent-stroke hover:bg-fluent-hover group leading-tight"
                   >
-                    <td className="px-2 py-2.5">
+                    <td className="px-1 py-1">
                       <CopyButton
                         value={addrPort}
                         title="复制地址:端口"
+                        size={12}
                         className="opacity-60 hover:opacity-100"
                       />
                     </td>
-                    <td className="px-4 py-2.5">
+                    <td className="px-2 py-1">
                       <span
-                        className={
+                        className={`text-[10px] px-1.5 py-0 leading-4 ${
                           p.protocol === 'TCP' ? 'fluent-badge-accent' : 'fluent-badge-warn'
-                        }
+                        }`}
                       >
                         {p.protocol}
                       </span>
                     </td>
-                    <td className="px-4 py-2.5">
+                    <td className="px-2 py-1">
                       <CopyableText value={p.localAddress} display={p.localAddress} inline mono />
                     </td>
-                    <td className="px-4 py-2.5">
+                    <td className="px-2 py-1 font-mono tabular-nums">
                       <CopyableText value={String(p.localPort)} display={String(p.localPort)} inline mono />
                     </td>
-                    <td className="px-4 py-2.5">
+                    <td className="px-2 py-1">
                       {ext ? (
                         <CopyableText value={ext} display={ext} inline mono />
                       ) : (
-                        <span className="text-slate-300 text-xs">—</span>
+                        <span className="text-slate-300">—</span>
                       )}
                     </td>
-                    <td className="px-4 py-2.5">{p.processName}</td>
-                    <td className="px-4 py-2.5">
+                    <td className="px-2 py-1 max-w-[9rem] truncate" title={p.processName}>
+                      {p.processName}
+                    </td>
+                    <td className="px-2 py-1 font-mono tabular-nums">
                       {p.pid ? (
                         <CopyableText value={String(p.pid)} display={String(p.pid)} inline />
                       ) : (
                         '—'
                       )}
                     </td>
-                    <td className="px-4 py-2.5">
+                    <td className="px-2 py-1">
                       {p.state && (
-                        <span className="fluent-badge-ok">
+                        <span className="text-[10px] px-1.5 py-0 leading-4 fluent-badge-ok">
                           {p.state}
                         </span>
                       )}
                     </td>
-                    <td className="px-4 py-2.5">
+                    <td className="px-2 py-1">
                       <button
                         type="button"
                         disabled={!p.pid}
                         onClick={() => setKilling(p)}
-                        className="inline-flex items-center gap-1 px-2 py-1 text-xs text-red-600 hover:bg-red-50 rounded-md transition-colors disabled:opacity-30 disabled:pointer-events-none"
+                        className="inline-flex items-center gap-0.5 px-1.5 py-0.5 text-[11px] text-red-600 hover:bg-red-50 rounded transition-colors disabled:opacity-30 disabled:pointer-events-none"
                         title="结束进程"
                       >
-                        <Ban size={13} />
+                        <Ban size={12} />
                         结束
                       </button>
                     </td>

@@ -12,10 +12,11 @@ import {
   RotateCcw,
   Globe,
   Search,
-  ListTree,
+  Settings2,
 } from 'lucide-react'
 import CopyableText from './CopyableText'
 import { api } from '../api'
+import { getCachedPublicIp, loadPublicIp } from '../cache/publicIp'
 import type { WebSiteConfig } from '../types'
 
 const LISTEN_PRESETS = ['127.0.0.1', '0.0.0.0'] as const
@@ -35,6 +36,67 @@ function normalizeSite(site: WebSiteConfig): WebSiteConfig {
   return { ...site, listDir: site.listDir !== false }
 }
 
+function isLoopback(addr: string): boolean {
+  return addr === '127.0.0.1' || addr === '::1' || addr === 'localhost'
+}
+
+function isUnspecified(addr: string): boolean {
+  return addr === '0.0.0.0' || addr === '::' || addr === '*'
+}
+
+function pickLanIpv4(ips: string[]): string | null {
+  const rank = (ip: string): number => {
+    if (ip.startsWith('127.')) return 99
+    if (ip.startsWith('192.168.')) return 1
+    if (/^172\.(1[6-9]|2\d|3[0-1])\./.test(ip)) return 2
+    if (ip.startsWith('10.')) return 3
+    if (/^100\.(6[4-9]|[7-9]\d|1[01]\d|12[0-7])\./.test(ip)) return 4
+    if (ip.startsWith('169.254.')) return 5
+    return 6
+  }
+  const usable = ips.filter((ip) => rank(ip) < 99)
+  usable.sort((a, b) => rank(a) - rank(b) || a.localeCompare(b))
+  return usable[0] ?? null
+}
+
+function normalizeExternalHost(raw: string): string {
+  let value = raw.trim()
+  value = value.replace(/^https?:\/\//i, '')
+  value = value.split('/')[0] ?? value
+  if (/^\[[^\]]+\]:\d+$/.test(value)) {
+    return value.replace(/:\d+$/, '')
+  }
+  if ((value.match(/:/g) ?? []).length === 1 && !value.startsWith('[')) {
+    const [host] = value.split(':')
+    return host ?? value
+  }
+  return value
+}
+
+function localAccessUrl(site: WebSiteConfig): string {
+  const host =
+    isUnspecified(site.listenAddr) || isLoopback(site.listenAddr)
+      ? '127.0.0.1'
+      : site.listenAddr
+  return `http://${host}:${site.listenPort}`
+}
+
+function lanAccessUrl(site: WebSiteConfig, lanIp: string | null): string | null {
+  if (!lanIp) return null
+  if (isLoopback(site.listenAddr)) {
+    return `http://${lanIp}:${site.listenPort}`
+  }
+  if (!isUnspecified(site.listenAddr)) {
+    return `http://${site.listenAddr}:${site.listenPort}`
+  }
+  return `http://${lanIp}:${site.listenPort}`
+}
+
+function externalAccessUrl(site: WebSiteConfig, externalIp: string): string | null {
+  if (!externalIp) return null
+  return `http://${externalIp}:${site.listenPort}`
+}
+
 export default function Web() {
   const [sites, setSites] = useState<WebSiteConfig[]>([])
   const [query, setQuery] = useState('')
@@ -44,6 +106,14 @@ export default function Web() {
   const [actionLoading, setActionLoading] = useState<string | null>(null)
   const [bulkLoading, setBulkLoading] = useState(false)
   const [addrOptions, setAddrOptions] = useState<string[]>([...LISTEN_PRESETS])
+  const [lanIp, setLanIp] = useState<string | null>(null)
+  const [externalIp, setExternalIp] = useState('')
+  const [showExternalForm, setShowExternalForm] = useState(false)
+  const [externalDraft, setExternalDraft] = useState('')
+  const [externalSaving, setExternalSaving] = useState(false)
+  const [detectedPublicIp, setDetectedPublicIp] = useState(
+    () => getCachedPublicIp()?.ipv4 ?? '',
+  )
   const [deleting, setDeleting] = useState<WebSiteConfig | null>(null)
 
   const load = async () => {
@@ -58,11 +128,21 @@ export default function Web() {
   useEffect(() => {
     load()
     api
+      .getExternalAccessIp()
+      .then(setExternalIp)
+      .catch(() => {})
+    api
       .getHostInfo()
       .then((info) => {
         const ips = info.interfaces.flatMap((i) => i.ipv4)
         const merged = Array.from(new Set([...LISTEN_PRESETS, ...ips]))
         setAddrOptions(merged)
+        setLanIp(pickLanIpv4(ips))
+      })
+      .catch(() => {})
+    loadPublicIp()
+      .then((info) => {
+        if (info.ipv4) setDetectedPublicIp(info.ipv4)
       })
       .catch(() => {})
   }, [])
@@ -76,13 +156,15 @@ export default function Web() {
         site.rootDir,
         site.listenAddr,
         String(site.listenPort),
-        siteUrl(site),
+        localAccessUrl(site),
+        lanAccessUrl(site, lanIp) ?? '',
+        externalAccessUrl(site, externalIp) ?? '',
       ]
         .join(' ')
         .toLowerCase()
       return hay.includes(q)
     })
-  }, [sites, query])
+  }, [sites, query, lanIp, externalIp])
 
   const openAdd = () => {
     setForm(emptySite())
@@ -152,8 +234,22 @@ export default function Web() {
     await withAction(id, () => api.deleteSite(id))
   }
 
-  const toggleListDir = async (site: WebSiteConfig) => {
-    await withAction(site.id, () => api.setSiteListDir(site.id, !site.listDir))
+  const openExternalEditor = () => {
+    setExternalDraft(externalIp)
+    setShowExternalForm(true)
+  }
+
+  const saveExternalIp = async (value: string) => {
+    setExternalSaving(true)
+    try {
+      const saved = await api.setExternalAccessIp(normalizeExternalHost(value))
+      setExternalIp(saved)
+      setShowExternalForm(false)
+    } catch (e) {
+      alert(String(e))
+    } finally {
+      setExternalSaving(false)
+    }
   }
 
   const startAll = async () => {
@@ -212,7 +308,7 @@ export default function Web() {
           <h2 className="fluent-title">Web 站点</h2>
           <p className="fluent-subtitle">托管本地静态站点（HTML / CSS / JS）</p>
         </div>
-        <div className="flex items-center gap-2 shrink-0">
+        <div className="flex items-center gap-2 shrink-0 flex-wrap justify-end">
           {sites.length > 0 && (
             <>
               <button
@@ -233,6 +329,21 @@ export default function Web() {
               </button>
             </>
           )}
+          <button
+            type="button"
+            onClick={openExternalEditor}
+            className="fluent-btn-secondary max-w-[16rem]"
+            title="设置本机外网访问 IP"
+          >
+            <Settings2 size={15} />
+            {externalIp ? (
+              <span className="truncate">
+                <span className="font-mono text-xs">{externalIp}</span>
+              </span>
+            ) : (
+              '设置外网 IP'
+            )}
+          </button>
           <button
             onClick={openAdd}
             className="fluent-btn-primary"
@@ -274,7 +385,9 @@ export default function Web() {
           {filtered.map((site) => {
             const busy = bulkLoading || actionLoading === site.id
             const running = site.status === 'running'
-            const url = siteUrl(site)
+            const localUrl = localAccessUrl(site)
+            const lanUrl = lanAccessUrl(site, lanIp)
+            const extUrl = externalAccessUrl(site, externalIp)
             return (
               <div
                 key={site.id}
@@ -293,23 +406,21 @@ export default function Web() {
                     )}
                   </div>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-[minmax(0,1.4fr)_minmax(0,0.8fr)_minmax(0,1fr)] gap-x-4 gap-y-1 text-xs text-fluent-textSecondary">
-                    <div className="flex items-center gap-1.5 min-w-0">
-                      <span className="shrink-0 text-fluent-textTertiary">目录</span>
-                      <CopyableText value={site.rootDir} mono className="min-w-0" />
-                    </div>
-                    <div className="flex items-center gap-1.5 min-w-0">
-                      <span className="shrink-0 text-fluent-textTertiary">监听</span>
-                      <CopyableText
-                        value={`${site.listenAddr}:${site.listenPort}`}
-                        display={`${site.listenAddr}:${site.listenPort}`}
-                        inline
-                        mono
+                  <div className="space-y-2 text-xs text-fluent-textSecondary">
+                    <div className="grid grid-cols-1 gap-1.5 pt-1">
+                      <AccessLink label="所在目录" url={site.rootDir} />
+                      <AccessLink label="监听地址" url={`${site.listenAddr}:${site.listenPort}`} />
+                      <AccessLink label="本机访问" url={localUrl} />
+                      <AccessLink
+                        label="局域网访问"
+                        url={lanUrl}
+                        empty="未检测到局域网 IP"
                       />
-                    </div>
-                    <div className="flex items-center gap-1.5 min-w-0">
-                      <span className="shrink-0 text-fluent-textTertiary">访问</span>
-                      <CopyableText value={url} mono className="min-w-0" />
+                      <AccessLink
+                        label="外网访问"
+                        url={extUrl}
+                        empty="未设置外网 IP"
+                      />
                     </div>
                   </div>
 
@@ -353,13 +464,6 @@ export default function Web() {
                     label="重启"
                     disabled={busy}
                     onClick={() => withAction(site.id, () => api.restartSite(site.id))}
-                  />
-                  <ActionButton
-                    icon={<ListTree size={13} />}
-                    label={site.listDir ? '目录浏览·开' : '目录浏览·关'}
-                    tone={site.listDir ? 'success' : 'default'}
-                    disabled={busy}
-                    onClick={() => toggleListDir(site)}
                   />
                   <ActionButton
                     icon={<Edit2 size={13} />}
@@ -497,6 +601,68 @@ export default function Web() {
         </div>
       )}
 
+      {showExternalForm && (
+        <div className="fluent-modal-backdrop">
+          <div className="fluent-modal max-w-md">
+            <div className="flex items-center justify-between mb-5">
+              <h3 className="text-lg font-semibold">本机外网访问 IP</h3>
+              <button
+                onClick={() => setShowExternalForm(false)}
+                className="p-1 text-fluent-textTertiary hover:text-fluent-textSecondary"
+              >
+                <X size={20} />
+              </button>
+            </div>
+            <p className="text-sm text-fluent-textSecondary mb-4">
+              用于生成站点的外网访问链接。需路由器做端口映射，且站点监听 0.0.0.0 才能从外网访问。
+            </p>
+            <Field label="外网 IP 或域名">
+              <input
+                type="text"
+                value={externalDraft}
+                onChange={(e) => setExternalDraft(e.target.value)}
+                placeholder="例如 203.0.113.10"
+                className="input font-mono"
+                autoFocus
+              />
+            </Field>
+            {detectedPublicIp && detectedPublicIp !== externalDraft && (
+              <button
+                type="button"
+                onClick={() => setExternalDraft(detectedPublicIp)}
+                className="mb-4 text-xs text-fluent-accent hover:underline"
+              >
+                填入检测到的公网 IP：{detectedPublicIp}
+              </button>
+            )}
+            <div className="flex justify-end gap-2 mt-2">
+              <button
+                onClick={() => saveExternalIp('')}
+                disabled={externalSaving || !externalIp}
+                className="fluent-btn-ghost mr-auto"
+              >
+                清除
+              </button>
+              <button
+                onClick={() => setShowExternalForm(false)}
+                disabled={externalSaving}
+                className="fluent-btn-ghost"
+              >
+                取消
+              </button>
+              <button
+                onClick={() => saveExternalIp(externalDraft)}
+                disabled={externalSaving}
+                className="fluent-btn-primary"
+              >
+                <Check size={16} />
+                保存
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
       {deleting && (
         <div className="fluent-modal-backdrop">
           <div className="fluent-modal max-w-sm">
@@ -526,9 +692,25 @@ export default function Web() {
   )
 }
 
-function siteUrl(site: WebSiteConfig): string {
-  const host = site.listenAddr === '0.0.0.0' ? '127.0.0.1' : site.listenAddr
-  return `http://${host}:${site.listenPort}`
+function AccessLink({
+  label,
+  url,
+  empty,
+}: {
+  label: string
+  url: string | null
+  empty?: string
+}) {
+  return (
+    <div className="flex items-start gap-2 min-w-0">
+      <span className="shrink-0 w-[4.5rem] text-fluent-textTertiary pt-px">{label}</span>
+      {url ? (
+        <CopyableText value={url} mono className="min-w-0 flex-1" />
+      ) : (
+        <span className="text-fluent-textTertiary">{empty || '—'}</span>
+      )}
+    </div>
+  )
 }
 
 function ActionButton({
