@@ -36,8 +36,31 @@ npm run tauri:dev
 
 ## 构建
 
+推荐使用本地编译脚本（会检查环境、按需安装依赖并编译）：
+
 ```bash
-npm run tauri:build
+# macOS / Linux
+./scripts/build.sh
+
+# 仅编译二进制，不打包
+./scripts/build.sh --no-bundle
+
+# debug 版本
+./scripts/build.sh --debug
+```
+
+```powershell
+# Windows PowerShell
+.\scripts\build.ps1
+.\scripts\build.ps1 -NoBundle
+.\scripts\build.ps1 -DebugBuild
+```
+
+也可直接使用 npm：
+
+```bash
+npm run compile          # 等价于 ./scripts/build.sh
+npm run tauri:build      # 直接调用 tauri build
 ```
 
 产物位于 `src-tauri/target/release/bundle/`。

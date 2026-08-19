@@ -9,7 +9,10 @@
     "preview": "vite preview",
     "tauri": "tauri",
     "tauri:dev": "tauri dev",
-    "tauri:build": "tauri build"
+    "tauri:build": "tauri build",
+    "compile": "bash ./scripts/build.sh",
+    "compile:debug": "bash ./scripts/build.sh --debug",
+    "compile:bin": "bash ./scripts/build.sh --no-bundle"
   },
   "dependencies": {
     "@tauri-apps/api": "^2.2.0",
